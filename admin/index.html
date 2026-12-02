@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的应用 · 多彩版</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h1>✨ 我的多彩应用 ✨</h1>
+
+  <!-- 1. 文档 + 搜索 -->
+  <section>
+    <h2>📄 文档与搜索</h2>
+    <input id="searchBox" type="text" placeholder="输入关键词搜索文档...">
+    <button onclick="doSearch()">🔍 搜索</button>
+    <div id="searchResult"></div>
+    <hr>
+    <div id="docList"></div>
+  </section>
+
+  <!-- 2. 注册 / 登录 -->
+  <section>
+    <h2>👤 注册 / 登录</h2>
+    <div id="userInfo">当前未登录</div>
+    <br>
+    <input id="username" type="text" placeholder="账号">
+    <input id="password" type="password" placeholder="密码">
+    <button onclick="register()">📝 注册</button>
+    <button onclick="login()">🔑 登录</button>
+    <button class="danger" onclick="logout()">🚪 退出</button>
+  </section>
+
+  <!-- 3. 上传图片/视频 -->
+  <section>
+    <h2>🖼️ 上传图片 / 视频</h2>
+    <input id="fileInput" type="file" accept="image/*,video/*" multiple>
+    <button onclick="uploadFiles()">⬆️ 上传并保存</button>
+    <div id="mediaGallery"></div>
+  </section>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

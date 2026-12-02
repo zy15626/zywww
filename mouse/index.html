@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🌈 霓虹打地鼠</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="game-container">
+    <!-- 顶部计分板 -->
+    <div class="header">
+      <div class="score-board">
+        <div>分数: <span id="score">0</span></div>
+        <div>时间: <span id="time">30</span>s</div>
+      </div>
+      <div id="combo-text" class="combo">连击 x1</div>
+    </div>
+
+    <!-- 游戏网格 3x3 -->
+    <div class="grid" id="grid">
+      <div class="hole" data-index="0"></div>
+      <div class="hole" data-index="1"></div>
+      <div class="hole" data-index="2"></div>
+      <div class="hole" data-index="3"></div>
+      <div class="hole" data-index="4"></div>
+      <div class="hole" data-index="5"></div>
+      <div class="hole" data-index="6"></div>
+      <div class="hole" data-index="7"></div>
+      <div class="hole" data-index="8"></div>
+    </div>
+
+    <!-- 开始/重新开始按钮 -->
+    <button id="start-btn">开始游戏</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

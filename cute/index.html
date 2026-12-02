@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🐹 仓鼠老虎机</title>
+<style>
+  :root {
+    --bg1: #ffecd2;
+    --bg2: #fcb69f;
+    --wood: #8B4513;
+    --gold: #FFD700;
+    --shadow: rgba(0,0,0,0.2);
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    font-family: "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+  }
+
+  /* 游戏主容器 */
+  .game-box {
+    width: 90%;
+    max-width: 400px;
+    background: #fff;
+    border-radius: 30px;
+    padding: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15), inset 0 0 0 4px #fff, inset 0 0 20px rgba(252, 182, 159, 0.5);
+    text-align: center;
+    position: relative;
+  }
+
+  /* 计分板 */
+  .score-board {
+    font-size: 22px;
+    font-weight: bold;
+    color: #d35400;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px;
+  }
+  #score { color: #e74c3c; font-size: 28px; }
+
+  /* 仓鼠区域 */
+  .hamster-container {
+    height: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .hamster {
+    font-size: 80px;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  /* 仓鼠动画 */
+  .hamster.eating { animation: eat 0.4s ease-in-out infinite; }
+  .hamster.happy { animation: jump 0.5s ease infinite; }
+  .hamster.shock { animation: shake 0.3s ease infinite; filter: grayscale(0.8) brightness(0.5); }
+  .hamster.sad { transform: translateY(10px) scale(0.9); filter: grayscale(0.5); }
+
+  @keyframes eat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  @keyframes jump {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-10deg); }
+    75% { transform: rotate(10deg); }
+  }
+
+  /* 气泡对话 */
+  .speech-bubble {
+    position: absolute;
+    top: 0;
+    background: #fff;
+    border: 2px solid #f1c40f;
+    border-radius: 15px;
+    padding: 5px 15px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #e67e22;
+    opacity: 0;
+    transition: opacity 0.3s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 8px 8px 0;
+    border-style: solid;
+    border-color: #fff transparent transparent transparent;
+  }
+  .speech-bubble.show { opacity: 1; }
+
+  /* 老虎机主体 */
+  .slot-machine {
+    background: #34495e;
+    border-radius: 20px;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: inset 0 10px 20px rgba(0,0,0,0.5), 0 10px 20px rgba(0,0,0,0.2);
+    border: 4px solid var(--gold);
+    position: relative;
+  }
+
+  .reel {
+    flex: 1;
+    height: 100px;
+    background: #ecf0f1;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+  }
+
+  /* 滚轴里的内容 */
+  .reel-strip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 2.5s cubic-bezier(0.25, 1, 0.5, 1); /* 平滑减速 */
+  }
+
+  .item {
+    height: 100px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 50px;
+  }
+
+  /* 中间的瞄准线 */
+  .slot-machine::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    right: 10px;
+    height: 2px;
+    background: rgba(231, 76, 60, 0.5);
+    transform: translateY(-50%);
+    z-index: 10;
+    pointer-events: none;
+    box-shadow: 0 0 10px rgba(231, 76, 60, 0.8);
+  }
+
+  /* 按钮 */
+  #spin-btn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 15px;
+    font-size: 22px;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(135deg, #f1c40f, #e67e22);
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #d35400, 0 10px 20px rgba(0,0,0,0.2);
+    transition: all 0.1s;
+    text-transform: uppercase;
+  }
+  #spin-btn:active {
+    transform: translateY(6px);
+    box-shadow: 0 0 0 #d35400, 0 2px 10px rgba(0,0,0,0.2);
+  }
+  #spin-btn:disabled {
+    background: #95a5a6;
+    box-shadow: 0 6px 0 #7f8c8d;
+    cursor: not-allowed;
+    transform: translateY(2px);
+  }
+
+  /* 飘分特效 */
+  .float-text {
+    position: absolute;
+    font-weight: bold;
+    font-size: 24px;
+    pointer-events: none;
+    animation: floatUp 1s ease-out forwards;
+    z-index: 100;
+    text-shadow: 1px 1px 2px #000;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(1.5); }
+  }
+
+</style>
+</head>
+<body>
+
+  <div class="game-box">
+    <div class="score-board">
+      <span>得分: <span id="score">0</span></span>
+      <span>记录: <span id="high-score">0</span></span>
+    </div>
+
+    <div class="hamster-container">
+      <div class="speech-bubble" id="speech">好饿啊，快转！</div>
+      <div class="hamster" id="hamster">🐹</div>
+    </div>
+
+    <div class="slot-machine">
+      <div class="reel"><div class="reel-strip" id="reel1"></div></div>
+      <div class="reel"><div class="reel-strip" id="reel2"></div></div>
+      <div class="reel"><div class="reel-strip" id="reel3"></div></div>
+    </div>
+
+    <button id="spin-btn">开始转动</button>
+  </div>
+
+<script>
+  // === 配置 ===
+  const SYMBOLS = [
+    { icon: '🌻', type: 'sunflower', score: 20 }, // 瓜子
+    { icon: '🥕', type: 'carrot', score: 10 },    // 胡萝卜
+    { icon: '🍓', type: 'strawberry', score: 15 }, // 草莓
+    { icon: '🧀', type: 'cheese', score: 25 },    // 奶酪
+    { icon: '💣', type: 'bomb', score: -30 }      // 炸弹
+  ];
+  
+  const REEL_ITEMS = 20; // 每个滚轴里面放多少个元素
+  const ITEM_HEIGHT = 100; // 单个元素高度，必须和 CSS 匹配
+
+  // === DOM ===
+  const scoreEl = document.getElementById('score');
+  const highScoreEl = document.getElementById('high-score');
+  const hamsterEl = document.getElementById('hamster');
+  const speechEl = document.getElementById('speech');
+  const spinBtn = document.getElementById('spin-btn');
+  const reels = [
+    document.getElementById('reel1'),
+    document.getElementById('reel2'),
+    document.getElementById('reel3')
+  ];
+
+  // === 状态 ===
+  let score = 0;
+  let highScore = localStorage.getItem('hamsterHighScore') || 0;
+  let isSpinning = false;
+  let hasFailed = false; // 记录这一局是否转到了炸弹
+
+  highScoreEl.innerText = highScore;
+
+  // 初始化滚轴（填满随机元素）
+  function initReels() {
+    reels.forEach(reel => {
+      reel.innerHTML = '';
+      for (let i = 0; i < REEL_ITEMS; i++) {
+        const item = document.createElement('div');
+        item.className = 'item';
+        // 随机填充，让视觉丰富
+        const randomSymbol = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+        item.innerText = randomSymbol.icon;
+        reel.appendChild(item);
+      }
+      // 复位位置
+      reel.style.transform = `translateY(0)`;
+    });
+  }
+  initReels();
+
+  // 显示对话
+  function setSpeech(text, duration = 2000) {
+    speechEl.innerText = text;
+    speechEl.classList.add('show');
+    if (duration > 0) {
+      setTimeout(() => speechEl.classList.remove('show'), duration);
+    }
+  }
+
+  // 改变仓鼠表情
+  function setHamsterMood(mood) {
+    hamsterEl.className = 'hamster'; // 清除之前的类
+    if (mood === 'eating') hamsterEl.classList.add('eating');
+    else if (mood === 'happy') hamsterEl.classList.add('happy');
+    else if (mood === 'shock') hamsterEl.classList.add('shock');
+    else if (mood === 'sad') hamsterEl.classList.add('sad');
+    else if (mood === 'normal') hamsterEl.innerText = '🐹';
+    else if (mood === 'dead') hamsterEl.innerText = '💀';
+    else if (mood === 'dizzy') hamsterEl.innerText = '😵';
+  }
+
+  // 飘分特效
+  function showFloatText(text, color) {
+    const el = document.createElement('div');
+    el.className = 'float-text';
+    el.innerText = text;
+    el.style.color = color;
+    el.style.left = '50%';
+    el.style.top = '50%';
+    el.style.transform = 'translate(-50%, -50%)';
+    document.querySelector('.game-box').appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+
+  // 转动逻辑
+  async function spin() {
+    if (isSpinning) return;
+    
+    // 初始化状态
+    isSpinning = true;
+    hasFailed = false;
+    spinBtn.disabled = true;
+    spinBtn.innerText = '转动中...';
+    setHamsterMood('normal');
+    setSpeech('冲鸭！！！');
+    
+    // 每个滚轴最终停留的索引
+    let finalIndexes = [];
+
+    // 启动每个滚轴的动画
+    for (let i = 0; i < 3; i++) {
+      const reel = reels[i];
+      
+      // 1. 先瞬间重置到顶部
+      reel.style.transition = 'none';
+      reel.style.transform = `translateY(0)`;
+      
+      // 2. 随机选取一个最终停下的元素
+      const randomIndex = Math.floor(Math.random() * (REEL_ITEMS - 3)) + 1;
+      finalIndexes.push(randomIndex);
+      
+      // 为了让转速和停靠看起来自然，利用 requestAnimationFrame 强制重绘
+      await new Promise(resolve => setTimeout(resolve, 50));
+      
+      // 3. 开始旋转
+      reel.style.transition = `transform ${2 + i * 0.5}s cubic-bezier(0.25, 1, 0.5, 1)`;
+      const targetY = -(randomIndex * ITEM_HEIGHT);
+      reel.style.transform = `translateY(${targetY}px)`;
+    }
+
+    // 等最后一个滚轴停下
+    setTimeout(() => {
+      evaluateResult(finalIndexes);
+    }, 3500); // 2s + 1.5s = 3.5s
+  }
+
+  // 结算逻辑
+  function evaluateResult(indexes) {
+    // 获取最终选中的图标数据
+    const results = indexes.map(idx => {
+      const el = reels[indexes.indexOf(idx)].children[idx]; // 找到对应的DOM元素
+      const icon = el.innerText;
+      return SYMBOLS.find(s => s.icon === icon);
+    });
+
+    let points = 0;
+    let isWin = false;
+    let isJackpot = false;
+
+    // 判断逻辑
+    const [r1, r2, r3] = results;
+
+    // 是否三个相同？
+    if (r1.icon === r2.icon && r2.icon === r3.icon) {
+      if (r1.type === 'bomb') {
+        // 三个炸弹，爆炸！
+        points = r1.score * 3;
+        isJackpot = true;
+        hasFailed = true;
+      } else {
+        // 三个食物，大奖！
+        points = r1.score * 3;
+        isWin = true;
+        isJackpot = true;
+      }
+    } 
+    else {
+      // 有任意炸弹？
+      if (r1.type === 'bomb' || r2.type === 'bomb' || r3.type === 'bomb') {
+        // 只有炸弹扣分
+        points = SYMBOLS.find(s => s.type === 'bomb').score;
+        hasFailed = true;
+      } else {
+        // 普通的食物得分相加
+        points = r1.score + r2.score + r3.score;
+        isWin = true;
+      }
+    }
+
+    // 更新分数
+    score += points;
+    if (score < 0) score = 0;
+    scoreEl.innerText = score;
+
+    // 更新最高分
+    if (score > highScore) {
+      highScore = score;
+      localStorage.setItem('hamsterHighScore', highScore);
+      highScoreEl.innerText = highScore;
+    }
+
+    // 播放特效和仓鼠动画
+    if (hasFailed) {
+      // 炸弹！
+      showFloatText(points, '#e74c3c');
+      setHamsterMood('shock');
+      setSpeech('啊啊啊！有炸弹！💥', 3000);
+      document.body.style.backgroundColor = '#ffcccc';
+      setTimeout(() => document.body.style.backgroundColor = '', 300);
+      
+      if (isJackpot) {
+         setHamsterMood('dead');
+         setSpeech('三连炸... 我裂开了 💀', 3000);
+      }
+    } 
+    else if (isJackpot) {
+      // 三连食物！
+      showFloatText('+' + points + ' 大奖！', '#f1c40f');
+      setHamsterMood('happy');
+      setSpeech('大丰收！！！ 🎉🎉🎉', 3000);
+    }
+    else if (isWin) {
+      // 普通得分
+      showFloatText('+' + points, '#2ecc71');
+      setHamsterMood('eating');
+      setSpeech('好吃好吃~ 😋', 2000);
+    }
+    
+    // 恢复按钮
+    setTimeout(() => {
+      isSpinning = false;
+      spinBtn.disabled = false;
+      spinBtn.innerText = '再来一次';
+      if (!hasFailed) {
+        setHamsterMood('normal');
+        setSpeech('接着转！');
+      }
+    }, 2000);
+  }
+
+  // 绑定事件
+  spinBtn.addEventListener('click', spin);
+
+  // 自动初始化几个水果让页面不空
+  function fillInitialReels() {
+     reels.forEach((reel, i) => {
+         const idx = 2 + i;
+         reel.style.transform = `translateY(${-idx * ITEM_HEIGHT}px)`;
+     })
+  }
+  fillInitialReels();
+
+</script>
+</body>
+</html>
