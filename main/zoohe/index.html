@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>😈 拟真情绪发泄沙包</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="ui-layer">
+    <h1>😈 情绪发泄沙包</h1>
+    <p>重拳出击，释放压力！</p>
+    <div class="stats">
+      <div>当前连击: <span id="combo">0</span></div>
+      <div>总伤害: <span id="total-dmg">0</span></div>
+    </div>
+  </div>
+
+  <!-- 沙包轨道系统 -->
+  <div class="sandbag-system" id="sandbag-system">
+    <!-- 绳索 -->
+    <div class="rope-container">
+      <div class="rope"></div>
+    </div>
+    
+    <!-- 沙包本体 -->
+    <div class="sandbag" id="sandbag">
+      <!-- 头部的高光 -->
+      <div class="highlight"></div>
+      <!-- 脸 -->
+      <div class="face" id="face">😐</div>
+      <!-- 沙包的十字缝线细节 -->
+      <div class="stitch vertical"></div>
+      <div class="stitch horizontal"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>纯 HTML 原生互动</title>
+</head>
+<body style="font-family: sans-serif; padding: 20px; line-height: 1.8;">
+
+  <h2>1. 会自己展开的菜单（Details）</h2>
+  <!-- details 标签自带点击展开/收起功能，不需要任何 JS 或 CSS -->
+  <details>
+    <summary>👉 点我展开隐藏的宝藏</summary>
+    <p>🎉 恭喜你发现了这里！这里藏着一段纯 HTML 实现的折叠内容。</p>
+    <details>
+      <summary>👉 再点我（嵌套折叠）</summary>
+      <p>俄罗斯套娃！</p>
+    </details>
+  </details>
+
+  <hr>
+
+  <h2>2. 输入框的魔法提示（Datalist）</h2>
+  <!-- 不用 JS，输入框自带下拉智能提示 -->
+  <label>你最喜欢的水果：</label>
+  <input list="fruits" name="fruit" placeholder="试着输入“草”或者“苹”...">
+  <datalist id="fruits">
+    <option value="苹果">
+    <option value="草莓">
+    <option value="西瓜">
+    <option value="香蕉">
+    <option value="菠萝">
+  </datalist>
+
+  <hr>
+
+  <h2>3. 点一下就播放的音频（Audio + Controls）</h2>
+  <!-- 虽然不用 JS，但可以用 audio 标签播放 -->
+  <p>点下面的播放按钮，听听声音：</p>
+  <audio controls>
+    <!-- 用网上的免费音效作为例子 -->
+    <source src="https://actions.google.com/sounds/v1/cartoon/pop.ogg" type="audio/ogg">
+    <source src="https://actions.google.com/sounds/v1/cartoon/pop.mp3" type="audio/mpeg">
+    你的浏览器不支持音频播放。
+  </audio>
+
+  <hr>
+
+  <h2>4. 可以点的进度条（Range）</h2>
+  <!-- 拖动滑块，虽然纯 HTML 不能直接做数值计算，但可以带来手感 -->
+  <label>拖动改变音量（假装有效）：</label>
+  <input type="range" min="0" max="100" value="50">
+
+  <hr>
+
+  <h2>5. 假装是个终端（Textarea）</h2>
+  <!-- 支持多行输入，而且换行保留 -->
+  <textarea rows="5" cols="40" placeholder="在这里写点什么，支持换行..."></textarea>
+
+  <hr>
+
+  <h2>6. 原生提示气泡（Title 属性）</h2>
+  <!-- 鼠标放上去，原生浏览器会弹出提示 -->
+  <p>把鼠标悬停在 <abbr title="HyperText Markup Language（超文本标记语言）">HTML</abbr> 上试试，会有一个系统自带的提示框。</p>
+
+</body>
+</html>
