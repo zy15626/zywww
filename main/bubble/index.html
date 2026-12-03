@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🫧 无限解压气泡膜</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #c2e59c, #64b3f4); /* 清新蓝绿背景 */
+    font-family: "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+  }
+
+  h1 {
+    color: #fff;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    font-size: 24px;
+    margin-bottom: 20px;
+    pointer-events: none;
+  }
+
+  /* 气泡膜主容器 */
+  .bubble-wrap {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: inset 0 0 20px rgba(255,255,255,0.5), 0 15px 35px rgba(0,0,0,0.1);
+    backdrop-filter: blur(5px);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* 4列 */
+    gap: 15px;
+    position: relative;
+  }
+
+  /* 单个气泡 */
+  .bubble {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    position: relative;
+    cursor: pointer;
+    /* 拟真气泡渐变：半透明、带高光 */
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.4) 20%, rgba(200, 230, 255, 0.6) 80%, rgba(150, 200, 255, 0.9) 100%);
+    box-shadow: 
+      inset -5px -5px 15px rgba(0,0,0,0.1),
+      inset 5px 5px 15px rgba(255,255,255,0.9),
+      0 5px 10px rgba(0,0,0,0.1);
+    transition: transform 0.1s ease-out, box-shadow 0.1s;
+  }
+
+  /* 气泡上的小高光点 */
+  .bubble::after {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 12px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    transform: rotate(-45deg);
+    transition: opacity 0.1s;
+  }
+
+  /* 按下时的状态（凹陷） */
+  .bubble:active:not(.popped) {
+    transform: scale(0.9);
+    box-shadow: 
+      inset 5px 5px 10px rgba(0,0,0,0.2),
+      inset -5px -5px 10px rgba(255,255,255,0.5),
+      0 2px 5px rgba(0,0,0,0.1);
+  }
+  .bubble:active:not(.popped)::after {
+    opacity: 0.3;
+  }
+
+  /* 破裂后的状态（皱巴巴的空壳） */
+  .bubble.popped {
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 0%, rgba(200, 200, 200, 0.3) 100%);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.15), 0 0 0 rgba(0,0,0,0);
+    transform: scale(0.85);
+    transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .bubble.popped::after {
+    display: none;
+  }
+
+  /* 破裂瞬间的碎片特效 */
+  .shard {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 0 0 5px rgba(255,255,255,0.8);
+  }
+
+  /* 重新开始的按钮 */
+  #reset-btn {
+    margin-top: 30px;
+    padding: 15px 40px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(135deg, #ff9a9e, #fecfef);
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(255, 154, 158, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+  }
+  #reset-btn.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    animation: float 2s ease-in-out infinite;
+  }
+  #reset-btn:active {
+    transform: scale(0.95);
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  /* 手机端适配 */
+  @media (max-width: 400px) {
+    .bubble-wrap { gap: 10px; padding: 15px; }
+    .bubble { width: 50px; height: 50px; }
+    .bubble::after { top: 10px; left: 10px; width: 10px; height: 5px; }
+  }
+</style>
+</head>
+<body>
+
+  <h1>👆 点我，捏爆它 👆</h1>
+  
+  <div class="bubble-wrap" id="bubbleWrap">
+    <!-- 气泡由 JS 动态生成 -->
+  </div>
+
+  <button id="reset-btn">🔄 撕开新的一版</button>
+
+<script>
+  const bubbleWrap = document.getElementById('bubbleWrap');
+  const resetBtn = document.getElementById('reset-btn');
+  
+  // 配置
+  const TOTAL_BUBBLES = 24; // 每一版有24个气泡
+  let poppedCount = 0;
+
+  // 初始化音频上下文
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = new AudioContext();
+
+  // 🎵 合成气泡破裂音效
+  function playPopSound() {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    
+    const now = audioCtx.currentTime;
+    
+    // 随机微调音高，让每次捏爆的声音都不一样
+    const baseFreq = 400 + Math.random() * 200; 
+    
+    // 声音包络：瞬间高频出现，极速下降（模拟“啵”的破裂感）
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.3, now + 0.08);
+    
+    gainNode.gain.setValueAtTime(0.6, now);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+    
+    osc.start(now);
+    osc.stop(now + 0.08);
+  }
+
+  // ✨ 生成破裂碎片特效
+  function createShards(x, y) {
+    const shardCount = 8;
+    for (let i = 0; i < shardCount; i++) {
+      const shard = document.createElement('div');
+      shard.className = 'shard';
+      
+      // 定位在气泡中心
+      shard.style.left = x + 'px';
+      shard.style.top = y + 'px';
+      document.body.appendChild(shard);
+
+      // 随机散射角度和距离
+      const angle = Math.random() * Math.PI * 2;
+      const distance = Math.random() * 40 + 20;
+      const tx = Math.cos(angle) * distance;
+      const ty = Math.sin(angle) * distance;
+
+      // 使用 Web Animations API 做飞溅动画
+      shard.animate([
+        { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0)`, opacity: 0 }
+      ], {
+        duration: 300 + Math.random() * 200,
+        easing: 'cubic-bezier(0, .9, .57, 1)'
+      }).onfinish = () => shard.remove();
+    }
+  }
+
+  // 🫧 生成一整版气泡
+  function createBubbles() {
+    bubbleWrap.innerHTML = '';
+    poppedCount = 0;
+    resetBtn.classList.remove('show');
+
+    for (let i = 0; i < TOTAL_BUBBLES; i++) {
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      
+      // 监听按下事件（兼容手机和电脑）
+      bubble.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); // 防止双击放大
+        if (bubble.classList.contains('popped')) return;
+
+        // 1. 添加破裂状态 (改变 CSS 样式)
+        bubble.classList.add('popped');
+        
+        // 2. 播放音效
+        playPopSound();
+        
+        // 3. 获取当前元素的位置，用于生成碎片
+        const rect = bubble.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        
+        // 4. 触发碎片特效
+        createShards(centerX, centerY);
+
+        // 5. 计数并检查是否捏完
+        poppedCount++;
+        if (poppedCount >= TOTAL_BUBBLES) {
+          setTimeout(() => {
+            resetBtn.classList.add('show');
+            // 捏完时的通关音效（高音调的上扬）
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+          }, 300);
+        }
+      });
+
+      bubbleWrap.appendChild(bubble);
+    }
+  }
+
+  // 重新开始
+  resetBtn.addEventListener('click', () => {
+    createBubbles();
+  });
+
+  // 首次启动
+  createBubbles();
+
+</script>
+</body>
+</html>

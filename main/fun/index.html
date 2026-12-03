@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>石头剪刀布</title>
+<style>
+  /* 基础设置：暗黑背景，霓虹色彩 */
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    font-family: "Microsoft YaHei", sans-serif;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* 防止手机上点按出现蓝色高亮 */
+    -webkit-tap-highlight-color: transparent; 
+    user-select: none;
+  }
+
+  h1 {
+    margin-top: 20px;
+    font-size: 28px;
+    background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb);
+    -webkit-background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 20px rgba(72, 219, 251, 0.3);
+  }
+
+  /* 计分板 */
+  .scoreboard {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    font-size: 18px;
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 10px 30px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .score span {
+    font-size: 24px;
+    font-weight: bold;
+    color: #feca57;
+  }
+
+  /* 对战区域 */
+  .battle-area {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 90%;
+    max-width: 400px;
+    margin: 20px 0;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+  }
+  .player-side, .cpu-side {
+    text-align: center;
+    width: 45%;
+  }
+  .avatar {
+    font-size: 50px;
+    margin: 10px 0;
+    transition: transform 0.1s;
+  }
+  /* 出拳动画 */
+  .shake {
+    animation: shake 0.4s infinite;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+  
+  .vs {
+    font-size: 28px;
+    font-weight: bold;
+    color: #ff6b6b;
+    font-style: italic;
+    text-shadow: 0 0 10px rgba(255, 107, 107, 0.8);
+  }
+
+  /* 结果文字 */
+  #result-text {
+    font-size: 24px;
+    font-weight: bold;
+    height: 35px;
+    margin: 10px 0;
+    transition: all 0.3s;
+  }
+
+  /* 玩家操作区（大按钮） */
+  .actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+    width: 90%;
+    max-width: 400px;
+  }
+  .action-btn {
+    flex: 1;
+    font-size: 40px;
+    padding: 15px 0;
+    border: none;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    border-bottom: 4px solid rgba(255,255,255,0.2);
+  }
+  /* 给每个按钮不同的霓虹色 */
+  .action-btn:nth-child(1) { border-bottom-color: #ff6b6b; text-shadow: 0 0 15px #ff6b6b; }
+  .action-btn:nth-child(2) { border-bottom-color: #1dd1a1; text-shadow: 0 0 15px #1dd1a1; }
+  .action-btn:nth-child(3) { border-bottom-color: #48dbfb; text-shadow: 0 0 15px #48dbfb; }
+
+  .action-btn:active {
+    transform: scale(0.9);
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .action-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* 赢、输、平的页面边框闪烁效果 */
+  .win-effect { box-shadow: inset 0 0 50px rgba(29, 209, 161, 0.5); transition: box-shadow 0.3s; }
+  .lose-effect { box-shadow: inset 0 0 50px rgba(255, 107, 107, 0.5); transition: box-shadow 0.3s; }
+  .draw-effect { box-shadow: inset 0 0 50px rgba(254, 202, 87, 0.5); transition: box-shadow 0.3s; }
+
+  /* 手机端适配调整 */
+  @media (max-width: 500px) {
+    h1 { font-size: 24px; }
+    .avatar { font-size: 40px; }
+    .action-btn { font-size: 35px; padding: 15px 0; }
+    .vs { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+  <h1>✨ 石头剪刀布 ✨</h1>
+
+  <div class="scoreboard">
+    <div class="score">玩家: <span id="player-score">0</span></div>
+    <div class="score">电脑: <span id="cpu-score">0</span></div>
+  </div>
+
+  <div class="battle-area">
+    <div class="player-side">
+      <div>你</div>
+      <div class="avatar" id="player-avatar">❔</div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="cpu-side">
+      <div>电脑</div>
+      <div class="avatar" id="cpu-avatar">❔</div>
+    </div>
+  </div>
+
+  <div id="result-text">请出拳！</div>
+
+  <div class="actions">
+    <button class="action-btn" onclick="play('rock')">✊</button>
+    <button class="action-btn" onclick="play('scissors')">✌️</button>
+    <button class="action-btn" onclick="play('paper')">✋</button>
+  </div>
+
+<script>
+  // 计分
+  let playerScore = 0;
+  let cpuScore = 0;
+  let isPlaying = false;
+
+  // 图标映射
+  const icons = {
+    rock: '✊',
+    scissors: '✌️',
+    paper: '✋'
+  };
+
+  // 获取元素
+  const playerAvatar = document.getElementById('player-avatar');
+  const cpuAvatar = document.getElementById('cpu-avatar');
+  const resultText = document.getElementById('result-text');
+  const playerScoreEl = document.getElementById('player-score');
+  const cpuScoreEl = document.getElementById('cpu-score');
+  const buttons = document.querySelectorAll('.action-btn');
+
+  // 核心游戏逻辑
+  function play(playerChoice) {
+    if (isPlaying) return; // 防止连点
+    isPlaying = true;
+
+    // 重置特效
+    document.body.className = '';
+    resultText.innerText = '出拳中...';
+    resultText.style.color = '#fff';
+    
+    // 禁用按钮
+    buttons.forEach(btn => btn.disabled = true);
+
+    // 播放摇晃动画
+    playerAvatar.classList.add('shake');
+    cpuAvatar.classList.add('shake');
+    
+    // 先显示玩家的出拳
+    playerAvatar.innerText = icons[playerChoice];
+
+    // 模拟电脑思考延迟（600毫秒）
+    setTimeout(() => {
+      // 停止摇晃
+      playerAvatar.classList.remove('shake');
+      cpuAvatar.classList.remove('shake');
+
+      // 电脑随机出拳
+      const choices = ['rock', 'scissors', 'paper'];
+      const cpuChoice = choices[Math.floor(Math.random() * 3)];
+      cpuAvatar.innerText = icons[cpuChoice];
+
+      // 判断胜负
+      judge(playerChoice, cpuChoice);
+
+      // 恢复按钮
+      buttons.forEach(btn => btn.disabled = false);
+      isPlaying = false;
+
+    }, 600);
+  }
+
+  function judge(player, cpu) {
+    if (player === cpu) {
+      resultText.innerText = '平局！🤝';
+      resultText.style.color = '#feca57';
+      document.body.classList.add('draw-effect');
+      setTimeout(() => document.body.className = '', 500);
+    } 
+    else if (
+      (player === 'rock' && cpu === 'scissors') ||
+      (player === 'scissors' && cpu === 'paper') ||
+      (player === 'paper' && cpu === 'rock')
+    ) {
+      resultText.innerText = '你赢了！🎉';
+      resultText.style.color = '#1dd1a1';
+      playerScore++;
+      playerScoreEl.innerText = playerScore;
+      document.body.classList.add('win-effect');
+      setTimeout(() => document.body.className = '', 500);
+    } 
+    else {
+      resultText.innerText = '你输了！😢';
+      resultText.style.color = '#ff6b6b';
+      cpuScore++;
+      cpuScoreEl.innerText = cpuScore;
+      document.body.classList.add('lose-effect');
+      setTimeout(() => document.body.className = '', 500);
+    }
+  }
+</script>
+</body>
+</html>
