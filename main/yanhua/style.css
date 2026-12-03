@@ -1,0 +1,83 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  overflow: hidden;
+  background: #050510; /* 深邃的夜空色 */
+  /* 添加一点微弱的星空背景渐变 */
+  background: radial-gradient(circle at center, #111122 0%, #050510 100%);
+}
+
+/* 画布填满全屏 */
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  /* 让光晕效果更加明显 */
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.2));
+}
+
+/* 顶部提示文字 */
+.hint {
+  position: absolute;
+  top: 20px;
+  width: 100%;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  letter-spacing: 2px;
+  pointer-events: none;
+  animation: breathe 3s infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; text-shadow: 0 0 10px #fff; }
+}
+
+/* 按钮样式 */
+#auto-btn {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 30px;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+  transition: all 0.3s;
+  font-family: "Microsoft YaHei", sans-serif;
+}
+
+#auto-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+}
+
+#auto-btn.active {
+  background: rgba(255, 107, 107, 0.8);
+  border-color: #ff6b6b;
+  box-shadow: 0 0 20px rgba(255, 107, 107, 0.6);
+}
+
+/* 屏幕震动特效 */
+.shake {
+  animation: shake 0.15s cubic-bezier(.36,.07,.19,.97) both;
+}
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-3px, 0, 0); }
+  40%, 60% { transform: translate3d(3px, 0, 0); }
+}
